@@ -1,0 +1,11 @@
+# Netlify reads this file and adds these security headers to every page.
+# - Content-Security-Policy: the page may only talk to itself and to YOUR Supabase project,
+#   and may only load scripts from itself and the Supabase library on jsDelivr.
+#   (A stolen-data upload to any other website is blocked by connect-src.)
+# - frame-ancestors / X-Frame-Options: nobody can put your site inside another page.
+/*
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://sowlgrcgzchbvfzsloay.supabase.co; frame-ancestors 'none'; base-uri 'self'; form-action 'self'
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=()

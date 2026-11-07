@@ -1,0 +1,280 @@
+/* ============================================================================
+   PLANNERS - styles.css
+   ----------------------------------------------------------------------------
+   All the looks of the app. Linked from index.html with:
+       <link rel="stylesheet" href="styles.css">
+
+   HOW THE COLOURS WORK
+   Colours are CSS variables (--green, --card, --text ...) defined once in :root.
+   Every rule uses var(--name), so changing a variable changes the whole app:
+     - Dark mode: the [data-mode=dark] block below replaces the variables
+       (app.js sets data-mode="dark" on <html>).
+     - System colour: the Admin picks a colour in Settings and app.js writes new
+       values for --green, --green-deep and --green-light.
+
+   LAYOUT NOTES
+     - Phone first: the main layout is one column; @media blocks at the bottom of
+       this file switch to 2 or 3 columns on wider screens.
+     - .card is the white rounded box used for almost every block.
+     - The bottom menu (.nav) is fixed to the bottom of the screen.
+     - Titles (h2, h3, h4, th ...) are forced to CAPITAL LETTERS in one rule.
+   ============================================================================ */
+
+/* ---------- Colors (light mode is the default) ----------
+   What you see: the normal white/green look. Edit a value here to restyle everything. */
+:root{
+--green:#2ca01c; --green-deep:#14532d; --green-light:#86d97a; --bg:#f6f7f9; --card:#fff; --text:#1d1d1f; --muted:#6e6e73;
+--border:#e5e5ea; --dark:#111827; --red:#ff3b30; --orange:#ff9500; --blue:#0077c5;
+--soft:#f2f2f7; --topbar:rgba(255,255,255,.94);
+--note:#f8fff6; --note-unread:#eefbea;
+}
+/* ---------- Dark mode: each user chooses their own ----------
+   Same variable names, dark values. Switched on by data-mode="dark" on <html>. */
+[data-mode=dark]{
+--bg:#0f1115; --card:#1a1d23; --text:#f2f2f7; --muted:#9a9aa3; --border:#2c2f36;
+--dark:#2d3340; --soft:#2c2f36; --topbar:rgba(26,29,35,.94);
+--note:#17261a; --note-unread:#1d3322;
+}
+
+*{box-sizing:border-box;font-family:'Inter',-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+body{margin:0;background:var(--bg);color:var(--text);-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font-family:inherit}
+button{cursor:pointer}
+.caps{text-transform:uppercase}
+/* All titles are written in capital letters
+   One rule for every heading, table header and small label, so you never type capitals by hand. */
+h2,h3,h4,th,.kpi-card small,.balance-item small,.nav button span,.badge,.report-card b,.account-group-header span:first-child{text-transform:uppercase}
+
+/* ---------- Login ----------
+   What you see: a green gradient page with a white card in the middle. */
+.login-wrap{min-height:100vh;display:grid;place-items:center;background:linear-gradient(135deg,var(--green-deep) 0%,var(--green) 55%,var(--green-light) 100%);padding:20px}
+[data-mode=dark] .login-wrap{background:linear-gradient(135deg,#0b0f0c 0%,var(--green-deep) 70%,var(--green) 100%)}
+.login-card{background:var(--card);width:100%;max-width:380px;border-radius:20px;padding:32px 24px;box-shadow:0 8px 30px rgba(0,0,0,.06);border:1px solid var(--border);text-align:center}
+.logo{width:48px;height:48px;border-radius:12px;margin:0 auto 16px;background:var(--green);display:grid;place-items:center;color:#fff;font-weight:800;font-size:20px}
+.login-card input{margin-top:10px}
+.login-card .btn{background:var(--green)}
+
+input,select,textarea{width:100%;padding:12px 14px;border:1px solid var(--border);border-radius:10px;font-size:14px;background:var(--card);color:var(--text);margin-top:10px}
+textarea{resize:vertical;min-height:80px}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--green);box-shadow:0 0 0 4px #2ca01c1a}
+
+.btn{width:100%;margin-top:14px;padding:12px;background:var(--dark);color:#fff;border:0;border-radius:10px;font-weight:600}
+.btn:hover{opacity:.92}
+.btn-green{background:var(--green)}
+.btn-blue{background:var(--blue)}
+.btn-red{background:var(--red)}
+.btn-orange{background:var(--orange)}
+.small-btn{padding:8px 11px;border:0;border-radius:8px;background:var(--dark);color:#fff;font-size:12px;font-weight:600}
+.tb{padding:7px 10px;border:1px solid var(--border);background:var(--card);color:var(--text);border-radius:8px;font-size:12px}
+
+/* ---------- App ----------
+   Top bar (sticky), main content area, cards, the 4-column KPI grid, badges and the bottom menu. */
+.app{display:none;min-height:100vh;background:var(--bg)}
+.app.active{display:block}
+.topbar{background:var(--topbar);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);padding:14px 16px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:20}
+.main{padding:16px;max-width:1050px;margin:0 auto;padding-bottom:100px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px;margin-bottom:12px}
+.hero{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:20px;margin-bottom:16px}
+.kpi{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.kpi-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px}
+.kpi-card small{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.5px;font-weight:600}
+.kpi-card b{font-size:18px;display:block;margin-top:4px}
+.balance-box{background:var(--dark);color:#fff;border-radius:14px;padding:18px;margin-bottom:16px}
+.balance-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px}
+.balance-item{padding:10px;border-radius:10px;background:rgba(255,255,255,.06)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--border)}
+.row:last-child{border:0}
+
+.badge{padding:4px 9px;border-radius:20px;font-size:11px;font-weight:600;white-space:nowrap}
+.badge-green{background:#e8f5e2;color:#1f7a12}
+.badge-red{background:#ffe9e9;color:#c53030}
+.badge-gray{background:var(--soft);color:var(--muted)}
+.badge-blue{background:#e5f2ff;color:#0067a8}
+.badge-orange{background:#fff1dc;color:#a85d00}
+
+.nav{position:fixed;left:0;right:0;bottom:0;background:var(--topbar);backdrop-filter:blur(16px);border-top:1px solid var(--border);display:flex;justify-content:space-around;padding:8px 0 calc(8px + env(safe-area-inset-bottom));z-index:30;overflow-x:auto}
+.nav button{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10px;font-weight:500;color:var(--muted);padding:6px 9px;border-radius:10px;min-width:65px}
+.nav button.active{color:var(--text);background:var(--soft)}
+
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.muted{color:var(--muted)}
+.empty{text-align:center;color:var(--muted);font-size:13px;padding:25px 10px}
+
+.alert{padding:13px;border-radius:10px;margin-bottom:12px;font-size:13px}
+.alert-danger{background:#ffe9e9;color:#a82727;border:1px solid #ffcaca}
+.alert-success{background:#e8f5e2;color:#1f7a12;border:1px solid #cce8c4}
+.alert-warning{background:#fff1dc;color:#925500;border:1px solid #ffdba6}
+
+/* ---------- Accounts (groups) ----------
+   Expandable groups of accounts on the Accounts tab. */
+.account-group{border:1px solid var(--border);border-radius:12px;margin-bottom:10px;overflow:hidden;background:var(--card)}
+.account-group-header{display:flex;justify-content:space-between;align-items:center;padding:14px;background:var(--soft);cursor:pointer;font-weight:700;font-size:13px}
+.account-group-body{display:none;padding:6px 12px}
+.account-group.open .account-group-body{display:block}
+.account-item{display:flex;justify-content:space-between;align-items:center;padding:11px 4px;border-bottom:1px solid var(--border);cursor:pointer}
+.account-item:last-child{border-bottom:0}
+.account-item:hover{background:var(--soft)}
+
+/* ---------- Tables ----------
+   .table-wrap lets a wide table scroll sideways on a phone instead of breaking the page. */
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th{background:var(--soft);text-align:left;padding:10px;white-space:nowrap}
+td{padding:10px;border-bottom:1px solid var(--border);vertical-align:top}
+.text-right{text-align:right}
+.text-center{text-align:center}
+
+.journal-line{display:grid;grid-template-columns:1.5fr 1fr 1fr 50px;gap:8px;margin-bottom:8px;align-items:center}
+.journal-line *{margin-top:0}
+
+.notification{border-left:4px solid var(--green);padding:12px;background:var(--note);border-radius:8px;margin-bottom:8px}
+.notification.unread{background:var(--note-unread)}
+.notification.danger{border-left-color:var(--red)}
+.edited-label{color:#a85d00;font-weight:700;font-size:10px;text-transform:uppercase}
+.report-card{cursor:pointer;transition:.15s}
+.report-card:hover{transform:translateY(-1px);box-shadow:0 4px 15px rgba(0,0,0,.05)}
+
+/* Message (toast): always visible, even where alert() is blocked
+   The green/red bar at the top that notice() in app.js shows. */
+.toast{display:none;position:fixed;top:14px;left:50%;transform:translateX(-50%);max-width:92%;width:420px;padding:14px 16px;border-radius:12px;font-size:13px;font-weight:600;z-index:300;white-space:pre-line;box-shadow:0 8px 30px rgba(0,0,0,.25);cursor:pointer;color:#fff}
+.toast.ok{background:#1f7a12}
+.toast.err{background:#c53030}
+.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:100;padding:20px;overflow:auto}
+.modal.show{display:block}
+.modal-box{background:var(--card);color:var(--text);max-width:800px;margin:30px auto;border-radius:16px;padding:20px}
+.close{float:right;border:0;background:var(--soft);color:var(--text);border-radius:8px;padding:7px 10px}
+
+/* ---------- Settings (stacked, phone style) ----------
+   The settings list: rows with a title, a hint and an arrow, like a phone settings screen. */
+.set-hero{display:flex;gap:14px;align-items:center}
+.set-group{background:var(--card);border:1px solid var(--border);border-radius:16px;overflow:hidden;margin-bottom:16px}
+.set-row{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:16px;border:0;border-bottom:1px solid var(--border);background:none;color:var(--text);text-align:left;font-size:14px}
+.set-row:last-child{border-bottom:0}
+.set-row b{font-weight:600}
+.set-row small{display:block;color:var(--muted);font-size:12px;margin-top:3px}
+.set-row .chev{color:var(--muted);font-size:22px;line-height:1}
+.set-row.danger{color:var(--red);justify-content:center;font-weight:600}
+.set-back{border:0;background:none;color:var(--green);font-weight:600;font-size:14px;padding:0 0 12px}
+.set-title{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin:18px 4px 8px}
+.lbl{display:block;font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;margin-top:14px}
+.card > .lbl:first-child{margin-top:0}
+.lbl + input,.lbl + select,.lbl + textarea{margin-top:6px}
+.switch{position:relative;width:48px;height:28px;border-radius:28px;border:0;background:var(--border);flex-shrink:0;padding:0}
+.switch::after{content:'';position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:.2s}
+.switch.on{background:var(--green)}
+.switch.on::after{left:23px}
+.seg{display:flex;background:var(--soft);border-radius:10px;padding:3px;gap:3px}
+.seg button{flex:1;border:0;background:none;padding:9px;border-radius:8px;color:var(--text);font-weight:600;font-size:13px}
+.seg button.on{background:var(--card);box-shadow:0 1px 4px rgba(0,0,0,.12)}
+.btn-outline{background:var(--card);color:var(--text);border:1px solid var(--border)}
+
+@media(max-width:750px){
+.kpi{grid-template-columns:1fr 1fr}
+.grid-2,.grid-3,.form-grid,.balance-grid{grid-template-columns:1fr}
+.journal-line{grid-template-columns:1fr 1fr 1fr 40px}
+.main{padding:12px;padding-bottom:105px}
+}
+@media(max-width:500px){
+.topbar{padding:11px}
+.journal-line{grid-template-columns:1fr 1fr}
+}
+
+
+/* ============================================================================
+   NEW IN THIS VERSION: side menu, library, chat ticks, security page, Swahili capitals
+   ============================================================================ */
+
+/* ---------- Side menu (opens from the left when you press the menu button) ---------- */
+.menu-btn{position:relative;padding:9px 11px}
+.bars,.bars::before,.bars::after{display:block;width:18px;height:2px;background:var(--text);border-radius:2px;content:''}
+.bars{position:relative}
+.bars::before{position:absolute;top:-6px;left:0}
+.bars::after{position:absolute;top:6px;left:0}
+.dot-red{display:none;position:absolute;top:3px;right:3px;width:9px;height:9px;border-radius:50%;background:var(--red)}
+.drawer-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:55}
+.drawer-bg.show{display:block}
+.drawer{position:fixed;top:0;bottom:0;left:0;width:290px;max-width:85vw;background:var(--card);border-right:1px solid var(--border);
+  transform:translateX(-102%);transition:transform .22s ease;z-index:60;overflow-y:auto;padding-bottom:20px}
+.drawer.open{transform:none;box-shadow:0 0 40px rgba(0,0,0,.25)}
+.dr-head{padding:20px 18px 14px;border-bottom:1px solid var(--border);margin-bottom:6px}
+.dr-brand{font-size:20px;letter-spacing:1px;color:var(--green)}
+.dr-user{display:flex;gap:10px;align-items:center;margin-top:14px;font-size:13px}
+.dr-item{display:flex;justify-content:space-between;align-items:center;width:100%;padding:13px 18px;border:0;background:none;
+  color:var(--text);font-size:14px;text-align:left;border-left:4px solid transparent}
+.dr-item.active{background:var(--soft);font-weight:700;border-left-color:var(--green)}
+.dr-item .nb,.nb2{background:var(--red);color:#fff;font-style:normal;font-size:10px;min-width:18px;height:18px;border-radius:9px;
+  display:inline-grid;place-items:center;padding:0 5px;font-weight:700}
+.main{padding-bottom:30px}
+@media(max-width:750px){.main{padding-bottom:30px}}
+
+/* ---------- Library ---------- */
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.chip{border:1px solid var(--border);background:var(--card);color:var(--text);padding:6px 12px;border-radius:16px;font-size:12px}
+.chip.on{background:var(--green);border-color:var(--green);color:#fff}
+.ftype{flex-shrink:0;width:40px;height:40px;border-radius:10px;background:var(--soft);display:grid;place-items:center;
+  font-size:10px;font-weight:700;color:var(--muted)}
+.lib-actions{display:flex;flex-direction:column;gap:6px;align-items:stretch;flex-shrink:0}
+
+/* ---------- Chat: day labels, ticks, pictures, online dot ---------- */
+.day{align-self:center;font-size:11px;color:var(--muted);background:var(--soft);padding:3px 10px;border-radius:10px;margin:6px 0}
+.tick{letter-spacing:-3px;margin-left:4px;font-weight:700}
+.tick.read{color:#bfe9ff}
+.who{display:block;font-size:11px;margin-bottom:2px}
+.bub.them .who{color:var(--green)}
+.chat-img{max-width:220px;max-height:220px;border-radius:10px;display:block;cursor:pointer;background:var(--soft);min-width:60px;min-height:60px}
+.chat-file{display:inline-block;margin-bottom:4px;word-break:break-all;color:inherit;text-decoration:underline}
+.avatar-wrap{position:relative;display:inline-block}
+.dot-on{position:absolute;right:0;bottom:0;width:11px;height:11px;border-radius:50%;background:#2ca01c;border:2px solid var(--card)}
+
+/* ---------- Security & Privacy ---------- */
+.kv{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--border);font-size:13px}
+.kv:last-child{border-bottom:0}
+.priv-list{margin:0;padding-left:18px}
+.priv-list li{margin-bottom:8px;font-size:13px;line-height:1.45}
+
+/* ---------- Kiswahili is shown in CAPITAL letters (messages you type stay as typed) ---------- */
+html[data-lang=sw] body{text-transform:uppercase}
+html[data-lang=sw] input,html[data-lang=sw] textarea,html[data-lang=sw] select,
+html[data-lang=sw] .no-tr,html[data-lang=sw] .no-tr *{text-transform:none}
+
+/* ---------- Company switcher in the side menu ---------- */
+.co-select{margin-top:12px;font-size:13px;padding:9px 10px}
+
+/* ---------- Messages: tags, forwarded label, bubble actions ---------- */
+.mention{font-weight:700;text-decoration:underline}
+.fwd{font-size:11px;font-style:italic;opacity:.8;margin-bottom:3px}
+.bub a{color:inherit;text-decoration:underline;word-break:break-all}
+.bub-actions{display:flex;gap:8px;margin:2px 0 6px}
+.bub-actions.me{align-self:flex-end}
+.mention-box{display:flex;flex-direction:column;gap:4px;margin-bottom:6px}
+.mention-item{border:1px solid var(--border);background:var(--card);color:var(--text);border-radius:10px;padding:8px 12px;text-align:left;font-size:13px}
+.fwd-list .row{cursor:pointer}
+
+/* ---------- Contributions: charts, shares and progress bars ---------- */
+.chart{width:100%;height:auto;display:block}
+.chart .gl{stroke:var(--border);stroke-width:1}
+.chart .ax{fill:var(--muted);font-size:10px}
+.chart .pc{fill:var(--text);font-size:10px;font-weight:700}
+.chart .col{fill:var(--green)}
+.chart .exp{fill:none;stroke:var(--muted);stroke-dasharray:3 2}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:11px;color:var(--muted);margin-top:6px}
+.legend .sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.legend .sw.col{background:var(--green)}
+.legend .sw.exp{border:1px dashed var(--muted)}
+.donut-wrap{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.donut{width:150px;height:150px;flex-shrink:0}
+.donut .dn{fill:var(--text);font-size:9px;font-weight:700}
+.donut-legend{flex:1;min-width:180px}
+.lg{display:flex;align-items:center;gap:8px;padding:6px 0;font-size:13px;border-bottom:1px solid var(--border)}
+.lg i{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.lg span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lg small{color:var(--muted);font-size:11px}
+.cp{padding:9px 0;border-bottom:1px solid var(--border)}
+.cp-top{display:flex;justify-content:space-between;font-size:13px;margin-bottom:5px}
+.bar i.ok{background:var(--green)}
+.bar i.mid{background:var(--orange)}
+.bar i.low{background:var(--red)}
+.check{display:block;font-size:12px;margin-top:10px;line-height:1.9}
+.check input[type=checkbox]{width:auto;margin:0 6px 0 0}

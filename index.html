@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<!--
+  PLANNERS - index.html
+  ---------------------------------------------------------------------------
+  The skeleton of the app. It has only THREE blocks:
+     1. #loginPage  the green sign-in screen (visible first)
+     2. #appPage    the real app: top bar + empty #main + the side menu #drawer
+     3. #modal / #toast  the pop-up window and the green/red message bar
+  Everything else (dashboard, journal, library ...) is created by app.js and
+  inserted into the empty <div id="main"> every time render() runs.
+
+  Files: styles.css = looks, app.js = logic. Keep all three in the same folder.
+  Data: stored online in Supabase (the address and public key are at the top of app.js, section 4).
+-->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<!-- Makes the page fit a phone screen instead of shrinking a desktop layout -->
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PLANNERS ADMINISTRATION SYSTEM</title>
+
+<!-- The Inter font from Google. If the device is offline the system font is used -->
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<!-- All the looks -->
+<link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+
+<!-- ===========================================================================
+     1. LOGIN PAGE
+     What you see: a green page with a white card: logo, Reg Number, Password and a button.
+     login() in app.js reads the two boxes (ids uReg and uPass).
+     The red text (id="err") stays hidden until a login fails.
+     ======================================================================== -->
+<div id="loginPage" class="login-wrap">
+  <div class="login-card">
+    <div class="logo">P</div>
+    <h2 style="margin:0;font-size:18px;">PLANNERS</h2>
+    <div style="font-size:11px;letter-spacing:2px;color:var(--muted);margin:4px 0 20px;">ADMINISTRATION SYSTEM</div>
+
+    <input id="uReg" class="caps" placeholder="Reg Number e.g. PMN-001" autocomplete="off">
+    <input id="uPass" type="password" placeholder="Password" autocomplete="off">
+    <button class="btn" onclick="login()">Continue &rarr;</button>
+    <p id="err" style="color:#ff3b30;font-size:12px;display:none;margin-top:10px;"></p>
+    <!-- Small grey status text: "Loading...", "Signing in..." (set by setLoginStatus in app.js) -->
+    <p id="loginStatus" style="color:var(--muted);font-size:12px;margin:10px 0 0;min-height:14px;"></p>
+  </div>
+</div>
+
+
+<!-- ===========================================================================
+     2. MAIN APP (hidden until someone signs in)
+     What you see: a top bar, the screen of the chosen tab, and the menu at the bottom.
+     ======================================================================== -->
+<div id="appPage" class="app">
+
+  <!-- Top bar: menu button, profile picture, name and role, and the notifications button -->
+  <div class="topbar">
+    <!-- Opens the side menu. The red dot (id="menuDot") shows when a message is unread. -->
+    <button class="tb menu-btn" onclick="toggleDrawer()" aria-label="Menu"><span class="bars"></span><i class="dot-red" id="menuDot"></i></button>
+    <!-- The picture is replaced by the user's photo in render() -->
+    <div id="topAvatar" style="width:36px;height:36px;border-radius:9px;background:var(--dark);display:grid;place-items:center;color:#fff;font-weight:800;overflow:hidden;">P</div>
+    <div>
+      <b id="cName" style="font-size:14px">PLANNERS</b><br>
+      <small id="rTxt" style="color:var(--muted)">CEO</small>
+    </div>
+
+    <div style="margin-left:auto;display:flex;gap:7px;align-items:center;">
+      <!-- Notifications button with a red counter (id="notificationCount") -->
+      <button class="tb" onclick="openNotifications()" style="position:relative;">Notifications
+        <span id="notificationCount" style="position:absolute;top:-6px;right:-5px;background:#ff3b30;color:#fff;font-size:9px;min-width:15px;height:15px;border-radius:50%;display:none;place-items:center;"></span>
+      </button>
+    </div>
+  </div>
+
+  <!-- EMPTY ON PURPOSE: render() fills this with the dashboard, accounts, journal ... -->
+  <div class="main" id="main"></div>
+
+  <!-- SIDE MENU: render() fills it with the pages. It slides in from the left. -->
+  <div class="drawer-bg" id="drawerBg" onclick="closeDrawer()"></div>
+  <aside class="drawer" id="drawer"></aside>
+</div>
+
+
+<!-- ===========================================================================
+     3. TOAST AND POP-UP WINDOW
+     #toast  = the green/red message bar at the top (notice() in app.js)
+     #modal  = the dark background; #modalBox = the white pop-up window.
+     showModal(html) fills #modalBox and shows the modal; closeModal() hides it.
+     ======================================================================== -->
+<div id="toast" class="toast" onclick="this.style.display='none'"></div>
+
+<div id="modal" class="modal">
+  <div id="modalBox" class="modal-box"></div>
+</div>
+
+
+<!-- The Supabase library (the link to the online database).
+     First the pinned version; if that address is not available, the latest 2.x is loaded. -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.js"></script>
+<script>
+  if(!window.supabase){
+    document.write('<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"><\/script>');
+  }
+</script>
+
+<!-- The brain of the app. It is loaded LAST so the elements above already exist
+     when the code starts (it uses document.getElementById on them straight away). -->
+<script src="app.js"></script>
+</body>
+</html>
