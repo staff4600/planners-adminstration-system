@@ -1544,6 +1544,8 @@ function viewHome(){
   const currentTotal = currentAssets.reduce((s,a) => s + a[1], 0);
 
   return `
+${myMoneyCardHtml()}
+
 <div class="card">
   <h4 style="margin:0 0 12px;">Financial Position</h4>
   <div class="tiles">
@@ -5258,7 +5260,16 @@ const CHART_COLORS = ['#2ca01c','#0077c5','#7c3aed','#ea7a00','#e11d48','#0d9488
 
 const thisMonth = () => ymd(new Date()).slice(0, 7);                                  // 'YYYY-MM' (local time)
 const companyContribs = () => CONTRIBUTIONS.filter(c => companyOf(c) === ACTIVE_COMPANY);
-const pledgeOf = reg => Number((SET.pledges || {})[reg]) || 0;                        // a member's monthly pledge
+
+/** Ahadi zote: { kampuni: { PMN-002: 20000 } }. Umbo la zamani ({ PMN-002: 20000 }) ni la kampuni kuu. */
+function pledgeBook(){
+  const p = SET.pledges || {};
+  return Object.keys(p).some(k => /^PMN-/.test(k)) ? { main:p } : p;
+}
+const pledgeOf = reg => Number((pledgeBook()[ACTIVE_COMPANY] || {})[reg]) || 0;           // ahadi ya kila mwezi ya mwanachama
+/** Mwezi wa kwanza wa mpango wa kampuni inayotazamwa ('' kama haujawekwa). */
+const contribStartOf = () => (SET.contribStarts || {})[ACTIVE_COMPANY] || (ACTIVE_COMPANY === 'main' ? SET.contribStart : '') || '';
+
 const pct = (a, b) => b > 0 ? Math.round(a / b * 1000) / 10 : 0;                      // percentage with one decimal
 const colorOf = reg => CHART_COLORS[Math.max(0, USERS.findIndex(u => u.regNo === reg)) % CHART_COLORS.length];
 
@@ -5292,7 +5303,7 @@ function viewMonths(){
     const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() - 11);
     const window12 = monthsBetween(ymd(d).slice(0, 7), thisMonth());
     const all = companyContribs();
-    const start = SET.contribStart || all.map(c => c.month).sort()[0] || thisMonth();
+    const start = contribStartOf() || all.map(c => c.month).sort()[0] || thisMonth();
     const used = window12.filter(m => m >= start);              // months before the scheme started are left out ...
     return used.length >= 6 ? used : window12.slice(-6);        // ... but always show at least 6 months
   }
@@ -5307,7 +5318,7 @@ function viewMonths(){
  */
 function contribStats(months){
   const all = companyContribs();
-  const start = SET.contribStart || all.map(c => c.month).sort()[0] || thisMonth();
+  const start = contribStartOf() || all.map(c => c.month).sort()[0] || thisMonth();
   const now = thisMonth();
   const due = m => m >= start && m <= now;
   const list = all.filter(c => months.includes(c.month));
@@ -5416,11 +5427,14 @@ function viewContributions(){
   </select>
   <div class="kpi" style="margin:12px 0 0;">
     ${tile('Total contributed', 'TZS ' + fmt(st.total))}
-    ${tile('Expected so far', 'TZS ' + fmt(st.expectedTotal))}
-    ${tile('Collection rate', st.expectedTotal ? st.rate + '%' : '-')}
+    ${tile('Expected so far', st.expectedTotal ? 'TZS ' + fmt(st.expectedTotal) : 'Set pledges')}
+    ${tile('Collection rate', st.expectedTotal ? st.rate + '%' : 'Set pledges')}
     ${tile('Members paying', st.members.filter(x => x.paid > 0).length + ' / ' + st.members.filter(x => x.pledge > 0 || x.paid > 0).length)}
   </div>
+  <p class="muted" style="font-size:12px;margin:12px 0 0;line-height:1.5;">${pledgeHelpText(st)}</p>
 </div>
+
+${thisMonthCardHtml()}
 
 <div class="card"><h4 style="margin:0 0 8px;">Monthly collection</h4>${monthChartHtml(st)}</div>
 <div class="card"><h4 style="margin:0 0 8px;">Share of each member</h4>${shareHtml(st)}</div>
@@ -5436,9 +5450,14 @@ function pledgeCardHtml(){
   return `
 <div class="card">
   <h4 style="margin:0 0 4px;">Monthly Pledges</h4>
-  <p class="muted" style="font-size:12px;margin:0;">What each member agreed to give every month. Leave 0 for no pledge.</p>
+  <p class="muted" style="font-size:12px;margin:0;">What each member agreed to give every month. Leave 0 for no pledge. For: <b class="no-tr">${esc(coName())}</b></p>
   <label style="font-size:11px;display:block;margin-top:10px;">First month of the scheme</label>
-  <input id="plStart" type="month" value="${esc(SET.contribStart || thisMonth())}">
+  <input id="plStart" type="month" value="${esc(contribStartOf() || thisMonth())}">
+  <label style="font-size:11px;display:block;margin-top:10px;">Same amount for everyone (TZS)</label>
+  <div style="display:flex;gap:8px;">
+    <input id="plAll" type="number" min="0" step="1" placeholder="e.g. 20000" style="margin:0;">
+    <button class="small-btn" onclick="applySamePledge()">Apply to all</button>
+  </div>
   ${USERS.map(u => `
   <div class="row" style="padding:8px 0;">
     <span class="no-tr" style="font-size:13px;">${esc(u.name)}</span>
@@ -5459,8 +5478,9 @@ function savePledges(){
     if(!(v >= 0) || v > 1e9){ notice('Enter a valid pledge for ' + u.name + '.'); return; }
     if(v > 0) pledges[u.regNo] = Math.round(v);
   }
-  SET.pledges = pledges;
-  SET.contribStart = start;
+  SET.pledges = Object.assign({}, pledgeBook(), { [ACTIVE_COMPANY]: pledges });                 // ahadi za kampuni hii tu
+  SET.contribStarts = Object.assign({}, SET.contribStarts, { [ACTIVE_COMPANY]: start });
+  if(ACTIVE_COMPANY === 'main') delete SET.contribStart;                                          // umbo la zamani halihitajiki tena
   AUDIT.push({ id:newId('A'), action:'SET PLEDGES', journalNo:'-', by:CURR.regNo, byName:CURR.name, date:Date.now(), details:Object.keys(pledges).length + ' members' });
   saveAll();
   render();
@@ -5641,6 +5661,118 @@ ${rows.map(x => `<tr><td>${esc(x.u.name)}</td>
 
 
 /* ========================================================================
+   22M. HII NI TAARIFA BINAFSI ZA FEDHA (ZINAONEKANA KWENYE DASHBOARD)
+   ----------------------------------------------------------------------
+   KAZI : Kila mtu akiingia anaona kiasi anachodaiwa na malipo yake ya michango.
+   JINSI: Ahadi ya kila mwezi (pledge) ikizidishwa na miezi iliyofika ndiyo kinachotarajiwa.
+          Alicholipa kinafunika miezi ya zamani kwanza; kinachobaki ndicho anachodaiwa.
+   ONA  : Dashboard > kadi ya kwanza "My Finances".
+   ======================================================================== */
+
+/** Hesabu za mtu aliyeingia: anadaiwa nini, amelipa nini, miezi ipi haijalipwa. */
+function myContribution(){
+  const reg = CURR.regNo;
+  const all = companyContribs();
+  const start = contribStartOf() || all.map(c => c.month).sort()[0] || thisMonth();
+  const months = monthsBetween(start, thisMonth());          // miezi yote iliyofika hadi leo
+  const pledge = pledgeOf(reg);
+  const mine = all.filter(c => c.regNo === reg);
+  const paidAll = mine.reduce((s, c) => s + c.amount, 0);    // kila alicholipa
+  const expected = pledge * months.length;
+
+  // malipo yanafunika mwezi wa zamani zaidi kwanza
+  let credit = paidAll;
+  const unpaid = [];
+  months.forEach(m => {
+    const covered = Math.min(pledge, credit);
+    credit -= covered;
+    if(pledge - covered > 0) unpaid.push({ month:m, owes:pledge - covered });
+  });
+  const owed = unpaid.reduce((s, x) => s + x.owes, 0);
+  const last = mine.slice().sort((a, b) => (b.paidOn + b.id).localeCompare(a.paidOn + a.id))[0] || null;
+
+  return { pledge, expected, paidAll, owed, unpaid, dueMonths:months.length, monthsPaid:months.length - unpaid.length,
+           ahead:Math.max(0, paidAll - expected), last,
+           compliance: expected ? pct(Math.min(paidAll, expected), expected) : null };
+}
+
+/** Kadi ya "My Finances" juu ya dashboard. */
+function myMoneyCardHtml(){
+  const m = myContribution();
+  const monthName = k => MONTH_SHORT[+k.slice(5) - 1] + ' ' + k.slice(0, 4);
+
+  // kisanduku kikubwa: anadaiwa / amelipa kila kitu / ana ahadi bado
+  let box;
+  if(!m.pledge)
+    box = `<div class="alert"><b>No monthly pledge is set for you yet.</b>
+           <p style="margin:6px 0 0;font-size:12px;">The Admin sets your monthly pledge in Contributions.</p></div>`;
+  else if(m.owed > 0)
+    box = `<div class="alert alert-danger"><small>You owe</small>
+           <div class="owe-amount no-tr">TZS ${fmt(m.owed)}</div>
+           <small>${m.unpaid.length} ${m.unpaid.length === 1 ? 'month' : 'months'} not fully paid</small></div>`;
+  else
+    box = `<div class="alert alert-success"><b>You are up to date.</b>${m.ahead > 0
+           ? `<p style="margin:6px 0 0;font-size:12px;">Paid ahead: <b class="no-tr">TZS ${fmt(m.ahead)}</b></p>` : ''}</div>`;
+
+  return `
+<div class="card">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;">
+    <h4 style="margin:0;">My Finances</h4>
+    <a href="#" style="font-size:12px;color:var(--green);font-weight:700;" onclick="go('contrib');return false;">View contributions</a>
+  </div>
+  ${box}
+  <div class="kpi" style="margin-top:12px;">
+    <div class="kpi-card"><small>Paid so far</small><b class="no-tr">TZS ${fmt(m.paidAll)}</b></div>
+    <div class="kpi-card"><small>Monthly pledge</small><b class="no-tr">${m.pledge ? 'TZS ' + fmt(m.pledge) : '-'}</b></div>
+    <div class="kpi-card"><small>Months paid</small><b class="no-tr">${m.pledge ? m.monthsPaid + ' / ' + m.dueMonths : '-'}</b></div>
+    <div class="kpi-card"><small>Compliance</small><b class="no-tr">${m.compliance === null ? '-' : m.compliance + '%'}</b></div>
+  </div>
+  ${m.unpaid.length ? `
+  <h4 style="margin:14px 0 4px;font-size:13px;">Unpaid months</h4>
+  ${m.unpaid.slice(0, 6).map(x => `<div class="row" style="padding:7px 0;"><span class="no-tr" style="font-size:13px;">${monthName(x.month)}</span><b class="no-tr" style="font-size:13px;">TZS ${fmt(x.owes)}</b></div>`).join('')}
+  ${m.unpaid.length > 6 ? `<small class="muted no-tr">+ ${m.unpaid.length - 6}</small>` : ''}` : ''}
+  ${m.last ? `<p class="muted no-tr" style="font-size:12px;margin:12px 0 0;"><span>Last payment</span>: TZS ${fmt(m.last.amount)} • ${esc(m.last.month)}${m.last.paidOn ? ' • ' + fmtDay(m.last.paidOn) : ''}</p>` : ''}
+</div>`;
+}
+
+/** Maelezo chini ya vitufe vya michango: kwa nini expected au collection rate haionekani. */
+function pledgeHelpText(st){
+  if(!st.expectedTotal)
+    return isAdmin()
+      ? 'Expected so far and the collection rate appear after you set the monthly pledges (Monthly Pledges, below).'
+      : 'Expected so far and the collection rate appear after the Admin sets the monthly pledges.';
+  return 'Collection rate = money collected ÷ money expected so far. It shows as soon as pledges are set; it does not wait for everyone to pay.';
+}
+
+/** Kadi ya mwezi huu: kilichokusanywa, asilimia, na nani bado hajalipa. */
+function thisMonthCardHtml(){
+  const now = thisMonth();
+  const st = contribStats([now]);
+  if(!st.expectedTotal) return '';
+  const rate = pct(Math.min(st.collected[now], st.expectedBy[now]), st.expectedBy[now]);
+  const level = rate >= 100 ? 'ok' : rate >= 50 ? 'mid' : 'low';
+  const late = st.members.filter(x => x.pledge > 0 && x.paid < x.pledge);
+  return `
+<div class="card">
+  <div class="cp-top"><h4 style="margin:0;">This month</h4><b class="no-tr">${MONTH_SHORT[+now.slice(5) - 1]} ${now.slice(0, 4)} • ${rate}%</b></div>
+  <div class="bar"><i class="${level}" style="width:${Math.min(100, rate)}%"></i></div>
+  <small class="muted no-tr">TZS ${fmt(st.collected[now])} / TZS ${fmt(st.expectedBy[now])}</small>
+  ${late.length ? `<p style="margin:10px 0 0;font-size:12px;"><b>Still to pay this month:</b>
+    <span class="no-tr">${late.map(x => esc(x.u.name) + ' (TZS ' + fmt(x.pledge - x.paid) + ')').join(', ')}</span></p>`
+    : '<p style="margin:10px 0 0;font-size:12px;"><b>Everyone has paid this month.</b></p>'}
+</div>`;
+}
+
+/** Admin: huweka kiasi kimoja kwa wote kwenye visanduku vya ahadi (kisha anabonyeza Save Pledges). */
+function applySamePledge(){
+  const v = document.getElementById('plAll').value;
+  if(v === '' || Number(v) < 0){ notice('Enter a valid pledge for everyone.'); return; }
+  USERS.forEach(u => { const box = document.getElementById('pl_' + u.regNo); if(box) box.value = v; });
+  notice('Amounts filled in. Press Save Pledges.', 'ok');
+}
+
+
+/* ========================================================================
    22B. THEME / SYSTEM COLOR (only Admin changes it, everyone sees it)
    ----------------------------------------------------------------------
    WHAT: The system colour. Only the Admin can change it; everyone sees it.
@@ -5706,6 +5838,32 @@ let LANG = localStorage.getItem('pl_lang') === 'sw' ? 'sw' : 'en';
 const ORIG = new WeakMap();      // original text of every node (to switch back to English)
 
 const SW = {
+  "My Finances": "Fedha Zangu",
+  "View contributions": "Tazama michango",
+  "You owe": "Unadaiwa",
+  "You are up to date.": "Umelipa kila kitu.",
+  "Paid ahead:": "Umelipa mapema:",
+  "Paid so far": "Ulicholipa hadi sasa",
+  "Monthly pledge": "Ahadi ya kila mwezi",
+  "Months paid": "Miezi iliyolipwa",
+  "Unpaid months": "Miezi isiyolipwa",
+  "Last payment": "Malipo ya mwisho",
+  "month": "mwezi",
+  "months": "miezi",
+  "not fully paid": "haijalipwa kikamilifu",
+  "No monthly pledge is set for you yet.": "Bado huna ahadi ya kila mwezi.",
+  "The Admin sets your monthly pledge in Contributions.": "Admin huweka ahadi yako ya kila mwezi kwenye Michango.",
+  "Set pledges": "Weka ahadi",
+  "This month": "Mwezi huu",
+  "Still to pay this month:": "Bado hawajalipa mwezi huu:",
+  "Everyone has paid this month.": "Kila mtu amelipa mwezi huu.",
+  "Same amount for everyone (TZS)": "Kiasi sawa kwa wote (TZS)",
+  "Apply to all": "Weka kwa wote",
+  "Amounts filled in. Press Save Pledges.": "Kiasi kimewekwa. Bonyeza Save Pledges.",
+  "Enter a valid pledge for everyone.": "Andika ahadi sahihi ya wote.",
+  "Expected so far and the collection rate appear after you set the monthly pledges (Monthly Pledges, below).": "Kinachotarajiwa na kiwango cha ukusanyaji vitaonekana baada ya kuweka ahadi za kila mwezi (Monthly Pledges, chini).",
+  "Expected so far and the collection rate appear after the Admin sets the monthly pledges.": "Kinachotarajiwa na kiwango cha ukusanyaji vitaonekana baada ya Admin kuweka ahadi za kila mwezi.",
+  "Collection rate = money collected ÷ money expected so far. It shows as soon as pledges are set; it does not wait for everyone to pay.": "Kiwango cha ukusanyaji = pesa zilizokusanywa ÷ pesa zinazotarajiwa hadi sasa. Kinaonekana mara tu ahadi zikiwekwa; hakisubiri kila mtu alipe.",
   "Contributions": "Michango",
   "Contribution": "Mchango",
   "Total contributed": "Jumla ya michango",

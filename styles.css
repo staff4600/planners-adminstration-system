@@ -278,3 +278,6 @@ html[data-lang=sw] .no-tr,html[data-lang=sw] .no-tr *{text-transform:none}
 .bar i.low{background:var(--red)}
 .check{display:block;font-size:12px;margin-top:10px;line-height:1.9}
 .check input[type=checkbox]{width:auto;margin:0 6px 0 0}
+
+/* ---------- TAARIFA BINAFSI ZA FEDHA (DASHBOARD) ---------- */
+.owe-amount{font-size:26px;font-weight:800;margin:4px 0}
