@@ -5505,7 +5505,7 @@ function contributionFormHtml(){
   <input id="cPaid" type="date" value="${ymd(new Date())}" data-auto="1" onchange="this.dataset.auto='0'">
   <input id="cNote" placeholder="Note (optional)" maxlength="200">
   <label class="check"><input id="cBooks" type="checkbox" checked> Also record in the books: Debit
-    <select id="cAccount" style="width:auto;display:inline-block;margin:0 4px;"><option>Cash</option><option>Bank</option></select> / Credit Owner Capital</label>
+    <select id="cAccount" style="width:auto;display:inline-block;margin:0 4px;"><option>Cash</option><option>Bank</option></select> / Credit CONTRIBUTION</label>
   <button class="btn btn-green" onclick="saveContribution()">Save Contribution</button>
 </div>`;
 }
