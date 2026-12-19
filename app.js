@@ -101,10 +101,10 @@ const ACCOUNTS = {
   LIABILITIES: {
     "Current Liabilities": ["Accrued Expenses","Tax Payable","Short-term Loan"],
     "Creditors": ["Accounts Payable / Creditors"],
-    "Non-Current Liabilities": ["Long-term Loan","Mortgage"]
+    "Non-Current Liabilities": ["Long-term Loan","Mortgage","CONTRIBUTION"]
   },
   EQUITY: {
-    "Capital / Equity": ["Owner Capital","Drawings","Retained Earnings"]
+    "Capital / Equity": ["Drawings","Retained Earnings"]
   },
   INCOME: {
     "Income": ["Sales","Service Income","Other Income"]
@@ -2878,7 +2878,7 @@ function capitalReport(){
   showReportModal(' Capital Statement', `
 <table>
 <tbody>
-<tr><td>Owner Capital</td><td class="text-right">TZS ${fmt(naturalBalance('Owner Capital'))}</td></tr>
+<tr><td>CONTRIBUTION</td><td class="text-right">TZS ${fmt(naturalBalance('CONTRIBUTION'))}</td></tr>
 <tr><td>Drawings</td><td class="text-right">TZS ${fmt(naturalBalance('Drawings'))}</td></tr>
 <tr><td>Retained Earnings</td><td class="text-right">TZS ${fmt(naturalBalance('Retained Earnings'))}</td></tr>
 <tr><td>Current Profit / Loss</td><td class="text-right">TZS ${fmt(b.profit)}</td></tr>
@@ -5246,7 +5246,7 @@ async function purgeTrash(id){
          Percentages:  share = member total / everybody's total,
                        compliance = member paid / member pledged (months due so far),
                        collection rate = money collected (not above the pledges) / money expected.
-         A payment can also be posted to the books: Debit Cash or Bank, Credit Owner Capital.
+         A payment can also be posted to the books: Debit Cash or Bank, Credit CONTRIBUION.
    SEE : Menu > Contributions: summary tiles, a bar chart per month, a donut with each member's
          share, progress bars per member, the pledge settings (Admin) and the form (Accountant).
    ======================================================================== */
@@ -5520,7 +5520,7 @@ function prefillPledge(reg){
 async function postContributionJournal(c, account){
   const { data: journalNo, error } = await sb.rpc('next_journal_no');
   if(error || !journalNo) throw new Error(error ? error.message : 'no journal number');
-  const entries = [{ account, debit:c.amount, credit:0 }, { account:'Owner Capital', debit:0, credit:c.amount }];
+  const entries = [{ account, debit:c.amount, credit:0 }, { account:'CONTRIBUTION', debit:0, credit:c.amount }];
   JOURNALS.push({
     id:newId('J'), journalNo, date:c.paidOn, reference:'CONTRIBUTION',
     description:('CONTRIBUTION - ' + nameOf(c.regNo) + ' - ' + c.month).toUpperCase(), entries,
