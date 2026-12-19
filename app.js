@@ -2878,7 +2878,7 @@ function capitalReport(){
   showReportModal(' Capital Statement', `
 <table>
 <tbody>
-<tr><td>CONTRIBUTION</td><td class="text-right">TZS ${fmt(naturalBalance('CONTRIBUTION'))}</td></tr>
+<tr><td>Owner Capital</td><td class="text-right">TZS ${fmt(naturalBalance('Owner Capital'))}</td></tr>
 <tr><td>Drawings</td><td class="text-right">TZS ${fmt(naturalBalance('Drawings'))}</td></tr>
 <tr><td>Retained Earnings</td><td class="text-right">TZS ${fmt(naturalBalance('Retained Earnings'))}</td></tr>
 <tr><td>Current Profit / Loss</td><td class="text-right">TZS ${fmt(b.profit)}</td></tr>
