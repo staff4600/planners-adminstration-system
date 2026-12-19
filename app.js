@@ -104,7 +104,7 @@ const ACCOUNTS = {
     "Non-Current Liabilities": ["Long-term Loan","Mortgage","CONTRIBUTION"]
   },
   EQUITY: {
-    "Capital / Equity": ["Drawings","Retained Earnings"]
+    "Capital / Equity": ["Owner CapitaL","Drawings","Retained Earnings"]
   },
   INCOME: {
     "Income": ["Sales","Service Income","Other Income"]
